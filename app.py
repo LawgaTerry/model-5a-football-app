@@ -15,144 +15,51 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
-# ----------------------------------
-# MODEL 5A - CUSTOM WEB DESIGN
-# ----------------------------------
+                # ----------------------------------
+                # MATCH CARDS
+                # ----------------------------------
 
-st.markdown("""
-<style>
+                st.markdown("### ⚽ UPCOMING MATCHES")
 
-/* Main background */
-.stApp {
-    background: linear-gradient(
-        135deg,
-        #101B32 0%,
-        #172B4D 55%,
-        #203D63 100%
-    );
-    color: #FFFFFF;
-}
+                for _, match in df.iterrows():
 
-/* Main headings */
-h1, h2, h3 {
-    color: #FFFFFF !important;
-    font-weight: 900 !important;
-    letter-spacing: 0.5px;
-}
+                    with st.container(border=True):
 
-/* General text */
-p, label, .stMarkdown, .stText {
-    font-weight: 600;
-}
+                        st.markdown(
+                            f"#### 🏆 {match['League']}"
+                        )
 
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background-color: #0B1426;
-}
+                        col1, col2, col3 = st.columns([5, 1, 5])
 
-[data-testid="stSidebar"] * {
-    color: #FFFFFF;
-    font-weight: 600;
-}
+                        with col1:
+                            st.markdown(
+                                f"**{match['Home Team']}**"
+                            )
 
-/* Buttons */
-.stButton > button {
-    background: linear-gradient(90deg, #0878E8, #00A6C7);
-    color: white !important;
-    font-weight: 800 !important;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 18px;
-    transition: 0.2s;
-}
+                        with col2:
+                            st.markdown("### VS")
 
-.stButton > button:hover {
-    background: #00B894;
-    color: white !important;
-    border: none;
-}
+                        with col3:
+                            st.markdown(
+                                f"**{match['Away Team']}**"
+                            )
 
-/* Metric cards */
-[data-testid="stMetric"] {
-    background-color: #203858;
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px solid #36577D;
-}
+                        st.divider()
 
-[data-testid="stMetricLabel"] {
-    color: #B8D0EF !important;
-    font-weight: 700;
-}
+                        col4, col5 = st.columns(2)
 
-[data-testid="stMetricValue"] {
-    color: #FFFFFF !important;
-    font-weight: 900;
-}
+                        col4.markdown(
+                            f"📅 **{match['Date']}**"
+                        )
 
-/* Data tables */
-[data-testid="stDataFrame"] {
-    border: 1px solid #426187;
-    border-radius: 10px;
-}
+                        col5.markdown(
+                            f"🕒 **{match['Kickoff (Solomon Islands)']} SBT**"
+                        )
 
-/* Select boxes and inputs */
-.stSelectbox, .stDateInput, .stTextInput {
-    font-weight: 700;
-}
-
-/* Dividers */
-hr {
-    border-color: #426187;
-}
-
-/* Success messages */
-[data-testid="stAlert"] {
-    border-radius: 10px;
-    font-weight: 700;
-}
-
-</style>
-""", unsafe_allow_html=True)
-API_URL = "https://api.football-data.org/v4/matches"
-LOCAL_TZ = ZoneInfo("Pacific/Guadalcanal")
-
-LEAGUES = {
-    "PL": "Premier League",
-    "BL1": "Bundesliga",
-    "PD": "La Liga",
-    "SA": "Serie A",
-    "FL1": "Ligue 1"
-}
-
-st.markdown("""
-<style>
-.block-container {
-    padding-top: 1.2rem;
-    padding-bottom: 2rem;
-    max-width: 1100px;
-}
-[data-testid="stMetric"] {
-    background: rgba(128,128,128,0.08);
-    padding: 14px;
-    border-radius: 12px;
-}
-</style>
-""", unsafe_allow_html=True)
-
-st.title("⚽ MODEL 5A")
-st.caption("Over 1.5 Goals Prediction System")
-
-page = st.sidebar.radio(
-    "Navigation",
-    ["Dashboard", "Match Analysis", "Performance", "Settings"]
-)
-
-st.sidebar.subheader("Model 5A Rules")
-st.sidebar.write("1. Both teams average at least 1.0 goals")
-st.sidebar.write("2. At least 8 of last 10 league H2Hs Over 1.5")
-st.sidebar.write("3. Both teams scored in at least 4 of last 5")
-
+                st.caption(
+                    "Kickoff times are displayed in "
+                    "Pacific/Guadalcanal (UTC+11)."
+                )
 # ----------------------------------
 # DATE RANGE
 # ----------------------------------
@@ -192,7 +99,7 @@ def get_fixtures(api_token, date_from, date_to):
 
     result = response.json()
 
-    return result.get("matches", [])
+    return result.get("es", [])
 
 
 # ----------------------------------
@@ -200,9 +107,9 @@ def get_fixtures(api_token, date_from, date_to):
 # ----------------------------------
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def get_head_to_head(api_token, match_id):
+def get_head_to_head(api_token, _id):
 
-    url = f"https://api.football-data.org/v4/matches/{match_id}/head2head"
+    url = f"https://api.football-data.org/v4/es/{_id}/head2head"
 
     response = requests.get(
         url,
@@ -223,14 +130,14 @@ def get_head_to_head(api_token, match_id):
 # FORMAT FIXTURE DATA
 # ----------------------------------
 
-def format_fixtures(matches):
+def format_fixtures(es):
 
     rows = []
 
-    for match in matches:
+    for  in es:
 
         utc_date = datetime.fromisoformat(
-            match["utcDate"].replace("Z", "+00:00")
+            ["utcDate"].replace("Z", "+00:00")
         )
 
         local_date = utc_date.astimezone(LOCAL_TZ)
@@ -238,17 +145,17 @@ def format_fixtures(matches):
         rows.append({
             "Date": local_date.strftime("%a, %d %b %Y"),
             "Kickoff (Solomon Islands)": local_date.strftime("%H:%M"),
-            "League": match.get("competition", {}).get(
+            "League": .get("competition", {}).get(
                 "name", "Unknown"
             ),
-            "Home Team": match.get("homeTeam", {}).get(
+            "Home Team": .get("homeTeam", {}).get(
                 "name", "Unknown"
             ),
-            "Away Team": match.get("awayTeam", {}).get(
+            "Away Team": .get("awayTeam", {}).get(
                 "name", "Unknown"
             ),
-            "Status": match.get("status", "Unknown"),
-            "Match ID": match.get("id")
+            "Status": .get("status", "Unknown"),
+            " ID": .get("id")
         })
 
     df = pd.DataFrame(rows)
@@ -304,13 +211,13 @@ if page == "Dashboard":
 
             with st.spinner("Loading upcoming football fixtures..."):
 
-                matches = get_fixtures(
+                es = get_fixtures(
                     token,
                     today,
                     last_day
                 )
 
-            df = format_fixtures(matches)
+            df = format_fixtures(es)
 
             if df.empty:
 
@@ -345,7 +252,7 @@ if page == "Dashboard":
                     df = df[df["Date"] == selected_date]
 
                 # ----------------------------------
-                # MATCH CARDS
+                #  CARDS
                 # ----------------------------------
 
                 st.markdown("### ⚽ UPCOMING MATCHES")
