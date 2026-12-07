@@ -265,86 +265,82 @@ if page == "Dashboard":
 # MATCH ANALYSIS
 # ----------------------------------
 
+
 elif page == "Match Analysis":
 
-    st.subheader("Manual Match Analysis")
+    st.subheader("Automatic H2H Data Test")
 
-    st.info(
-        "Automatic historical match analysis "
-        "will be connected after fixture testing."
-    )
+    if "FOOTBALL_DATA_TOKEN" not in st.secrets:
+        st.error("Football-Data token not found in Streamlit Secrets.")
 
-    home_avg = st.number_input(
-        "Home team goals scored average",
-        min_value=0.0,
-        value=1.0,
-        step=0.1
-    )
+    else:
+        token = st.secrets["FOOTBALL_DATA_TOKEN"]
 
-    away_avg = st.number_input(
-        "Away team goals scored average",
-        min_value=0.0,
-        value=1.0,
-        step=0.1
-    )
+        today, last_day = get_date_range()
 
-    h2h_over = st.number_input(
-        "League H2H Over 1.5 count (out of 10)",
-        min_value=0,
-        max_value=10,
-        value=8
-    )
+        try:
+            matches = get_fixtures(token, today, last_day)
 
-    home_btts = st.number_input(
-        "Home team scored in last 5 matches",
-        min_value=0,
-        max_value=5,
-        value=4
-    )
+            if not matches:
+                st.warning("No fixtures available to test.")
+            else:
+                fixture_options = {
+                    f"{m['homeTeam']['name']} vs {m['awayTeam']['name']} — "
+                    f"{m['competition']['name']}": m["id"]
+                    for m in matches
+                }
 
-    away_btts = st.number_input(
-        "Away team scored in last 5 matches",
-        min_value=0,
-        max_value=5,
-        value=4
-    )
+                selected_fixture = st.selectbox(
+                    "Select a fixture",
+                    list(fixture_options.keys())
+                )
 
-    if st.button(
-        "Analyse Match",
-        use_container_width=True
-    ):
+                if st.button("Test H2H Data", use_container_width=True):
 
-        filter1 = (
-            home_avg >= 1.0 and away_avg >= 1.0
-        )
+                    match_id = fixture_options[selected_fixture]
 
-        filter2 = h2h_over >= 8
+                    with st.spinner("Requesting historical meetings..."):
+                        result = get_head_to_head(token, match_id)
 
-        filter3 = (
-            home_btts >= 4 and away_btts >= 4
-        )
+                    h2h_matches = result.get("matches", [])
 
-        st.divider()
+                    st.write("Number of meetings returned:", len(h2h_matches))
 
-        st.write(
-            "Filter 1 — Scoring average:",
-            "PASS" if filter1 else "FAIL"
-        )
+                    if h2h_matches:
+                        rows = []
 
-        st.write(
-            "Filter 2 — H2H history:",
-            "PASS" if filter2 else "FAIL"
-        )
+                        for m in h2h_matches:
+                            score = m.get("score", {}).get("fullTime", {})
 
-        st.write(
-            "Filter 3 — Recent scoring:",
-            "PASS" if filter3 else "FAIL"
-        )
+                            home_goals = score.get("home")
+                            away_goals = score.get("away")
 
-        if filter1 and filter2 and filter3:
-            st.success("QUALIFIED — Model 5A")
-        else:
-            st.error("NOT QUALIFIED")
+                            rows.append({
+                                "Date": m.get("utcDate", "")[:10],
+                                "Home": m.get("homeTeam", {}).get("name"),
+                                "Away": m.get("awayTeam", {}).get("name"),
+                                "Home Goals": home_goals,
+                                "Away Goals": away_goals,
+                                "Over 1.5": (
+                                    "Yes"
+                                    if home_goals is not None
+                                    and away_goals is not None
+                                    and home_goals + away_goals >= 2
+                                    else "No"
+                                )
+                            })
+
+                        st.dataframe(
+                            pd.DataFrame(rows),
+                            use_container_width=True,
+                            hide_index=True
+                        )
+
+                    else:
+                        st.warning("The API returned no historical meetings.")
+
+        except Exception as error:
+            st.error(f"H2H test failed: {error}")
 
 # ----------------------------------
 # PERFORMANCE
