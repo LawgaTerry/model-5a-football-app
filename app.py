@@ -101,36 +101,43 @@ def get_head_to_head(api_token, match_id):
 
     return response.json()
 
+
 # ----------------------------------
 # FORMAT FIXTURE DATA
 # ----------------------------------
 
-def format_fixtures(es):
+def format_fixtures(matches):
 
     rows = []
 
     for match in matches:
 
         utc_date = datetime.fromisoformat(
-            ["utcDate"].replace("Z", "+00:00")
+            match["utcDate"].replace("Z", "+00:00")
         )
 
         local_date = utc_date.astimezone(LOCAL_TZ)
 
         rows.append({
             "Date": local_date.strftime("%a, %d %b %Y"),
+
             "Kickoff (Solomon Islands)": local_date.strftime("%H:%M"),
-            "League": .get("competition", {}).get(
+
+            "League": match.get("competition", {}).get(
                 "name", "Unknown"
             ),
-            "Home Team": .get("homeTeam", {}).get(
+
+            "Home Team": match.get("homeTeam", {}).get(
                 "name", "Unknown"
             ),
-            "Away Team": .get("awayTeam", {}).get(
+
+            "Away Team": match.get("awayTeam", {}).get(
                 "name", "Unknown"
             ),
-            "Status": .get("status", "Unknown"),
-            " ID": .get("id")
+
+            "Status": match.get("status", "Unknown"),
+
+            "Match ID": match.get("id")
         })
 
     df = pd.DataFrame(rows)
@@ -141,8 +148,14 @@ def format_fixtures(es):
         ).reset_index(drop=True)
 
     return df
+# ----------------------------------
+# NAVIGATION MENU
+# ----------------------------------
 
-
+page = st.sidebar.radio(
+    "⚽ MODEL 5A MENU",
+    ["Dashboard", "Match Analysis"]
+)
 # ----------------------------------
 # DASHBOARD
 # ----------------------------------
