@@ -98,6 +98,30 @@ def get_fixtures(api_token, date_from, date_to):
 
 
 # ----------------------------------
+# HEAD-TO-HEAD API TEST
+# ----------------------------------
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_head_to_head(api_token, match_id):
+
+    url = f"https://api.football-data.org/v4/matches/{match_id}/head2head"
+
+    response = requests.get(
+        url,
+        headers={"X-Auth-Token": api_token},
+        params={"limit": 10},
+        timeout=30
+    )
+
+    if response.status_code != 200:
+        raise Exception(
+            f"H2H API error {response.status_code}: "
+            f"{response.text[:400]}"
+        )
+
+    return response.json()
+
+# ----------------------------------
 # FORMAT FIXTURE DATA
 # ----------------------------------
 
