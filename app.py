@@ -266,6 +266,7 @@ if page == "Dashboard":
 # ----------------------------------
 
 
+
 elif page == "Match Analysis":
 
     st.subheader("Automatic H2H Data Test")
@@ -275,7 +276,6 @@ elif page == "Match Analysis":
 
     else:
         token = st.secrets["FOOTBALL_DATA_TOKEN"]
-
         today, last_day = get_date_range()
 
         try:
@@ -283,6 +283,7 @@ elif page == "Match Analysis":
 
             if not matches:
                 st.warning("No fixtures available to test.")
+
             else:
                 fixture_options = {
                     f"{m['homeTeam']['name']} vs {m['awayTeam']['name']} — "
@@ -304,42 +305,53 @@ elif page == "Match Analysis":
 
                     h2h_matches = result.get("matches", [])
 
-                    st.write("Number of meetings returned:", len(h2h_matches))
+                    st.write(
+                        "Number of meetings returned:",
+                        len(h2h_matches)
+                    )
 
-                    if h2h_matches:
-                        rows = []
+                    rows = []
 
-                        for m in h2h_matches:
-                            score = m.get("score", {}).get("fullTime", {})
+                    for m in h2h_matches:
 
-                            home_goals = score.get("home")
-                            away_goals = score.get("away")
+                        score = m.get("score", {}).get("fullTime", {})
 
+                        home_goals = score.get("home")
+                        away_goals = score.get("away")
 
-rows.append({
-    "Date": m.get("utcDate", "")[:10],
-    "Competition": m.get("competition", {}).get("name", "Unknown"),
-    "Home": m.get("homeTeam", {}).get("name"),
-    "Away": m.get("awayTeam", {}).get("name"),
-    "Home Goals": home_goals,
-    "Away Goals": away_goals,
-    "Over 1.5": (
-        "Yes"
-        if home_goals is not None
-        and away_goals is not None
-        and home_goals + away_goals >= 2
-        else "No"
-    )
-})
+                        if home_goals is None or away_goals is None:
+                            over_15 = "Unknown"
+                        elif home_goals + away_goals >= 2:
+                            over_15 = "Yes"
+                        else:
+                            over_15 = "No"
 
+                        rows.append({
+                            "Date": m.get("utcDate", "")[:10],
+                            "Competition": m.get(
+                                "competition", {}
+                            ).get("name", "Unknown"),
+                            "Home": m.get(
+                                "homeTeam", {}
+                            ).get("name"),
+                            "Away": m.get(
+                                "awayTeam", {}
+                            ).get("name"),
+                            "Home Goals": home_goals,
+                            "Away Goals": away_goals,
+                            "Over 1.5": over_15
+                        })
+
+                    if rows:
                         st.dataframe(
                             pd.DataFrame(rows),
                             use_container_width=True,
                             hide_index=True
                         )
-
                     else:
-                        st.warning("The API returned no historical meetings.")
+                        st.warning(
+                            "No historical meetings were returned."
+                        )
 
         except Exception as error:
             st.error(f"H2H test failed: {error}")
