@@ -15,51 +15,23 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
-                # ----------------------------------
-                # MATCH CARDS
-                # ----------------------------------
+# ----------------------------------
+# APP SETTINGS
+# ----------------------------------
 
-                st.markdown("### ⚽ UPCOMING MATCHES")
+LOCAL_TZ = ZoneInfo("Pacific/Guadalcanal")
+API_URL = "https://api.football-data.org/v4/matches"
+# ----------------------------------
+# SUPPORTED LEAGUES
+# ----------------------------------
 
-                for _, match in df.iterrows():
-
-                    with st.container(border=True):
-
-                        st.markdown(
-                            f"#### 🏆 {match['League']}"
-                        )
-
-                        col1, col2, col3 = st.columns([5, 1, 5])
-
-                        with col1:
-                            st.markdown(
-                                f"**{match['Home Team']}**"
-                            )
-
-                        with col2:
-                            st.markdown("### VS")
-
-                        with col3:
-                            st.markdown(
-                                f"**{match['Away Team']}**"
-                            )
-
-                        st.divider()
-
-                        col4, col5 = st.columns(2)
-
-                        col4.markdown(
-                            f"📅 **{match['Date']}**"
-                        )
-
-                        col5.markdown(
-                            f"🕒 **{match['Kickoff (Solomon Islands)']} SBT**"
-                        )
-
-                st.caption(
-                    "Kickoff times are displayed in "
-                    "Pacific/Guadalcanal (UTC+11)."
-                )
+LEAGUES = {
+    "PL": "Premier League",
+    "BL1": "Bundesliga",
+    "SA": "Serie A",
+    "PD": "La Liga",
+    "FL1": "Ligue 1"
+}
 # ----------------------------------
 # DATE RANGE
 # ----------------------------------
@@ -99,17 +71,20 @@ def get_fixtures(api_token, date_from, date_to):
 
     result = response.json()
 
-    return result.get("es", [])
+    return result.get("matches", [])
 
 
 # ----------------------------------
-# HEAD-TO-HEAD API TEST
+# HEAD-TO-HEAD API
 # ----------------------------------
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def get_head_to_head(api_token, _id):
+def get_head_to_head(api_token, match_id):
 
-    url = f"https://api.football-data.org/v4/es/{_id}/head2head"
+    url = (
+        f"https://api.football-data.org/v4/"
+        f"matches/{match_id}/head2head"
+    )
 
     response = requests.get(
         url,
