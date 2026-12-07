@@ -15,7 +15,105 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+# ----------------------------------
+# MODEL 5A - CUSTOM WEB DESIGN
+# ----------------------------------
 
+st.markdown("""
+<style>
+
+/* Main background */
+.stApp {
+    background: linear-gradient(
+        135deg,
+        #101B32 0%,
+        #172B4D 55%,
+        #203D63 100%
+    );
+    color: #FFFFFF;
+}
+
+/* Main headings */
+h1, h2, h3 {
+    color: #FFFFFF !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.5px;
+}
+
+/* General text */
+p, label, .stMarkdown, .stText {
+    font-weight: 600;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #0B1426;
+}
+
+[data-testid="stSidebar"] * {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(90deg, #0878E8, #00A6C7);
+    color: white !important;
+    font-weight: 800 !important;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    transition: 0.2s;
+}
+
+.stButton > button:hover {
+    background: #00B894;
+    color: white !important;
+    border: none;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background-color: #203858;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #36577D;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #B8D0EF !important;
+    font-weight: 700;
+}
+
+[data-testid="stMetricValue"] {
+    color: #FFFFFF !important;
+    font-weight: 900;
+}
+
+/* Data tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #426187;
+    border-radius: 10px;
+}
+
+/* Select boxes and inputs */
+.stSelectbox, .stDateInput, .stTextInput {
+    font-weight: 700;
+}
+
+/* Dividers */
+hr {
+    border-color: #426187;
+}
+
+/* Success messages */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+</style>
+""", unsafe_allow_html=True)
 API_URL = "https://api.football-data.org/v4/matches"
 LOCAL_TZ = ZoneInfo("Pacific/Guadalcanal")
 
