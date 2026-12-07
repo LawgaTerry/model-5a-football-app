@@ -348,55 +348,43 @@ if page == "Dashboard":
                 # MATCH CARDS
                 # ----------------------------------
 
-                st.markdown("### ⚽ Upcoming Matches")
+                st.markdown("### ⚽ UPCOMING MATCHES")
 
                 for _, match in df.iterrows():
 
-                    st.markdown(f"""
-                    <div style="
-                        background: linear-gradient(135deg, #203858, #142943);
-                        padding: 18px;
-                        border-radius: 14px;
-                        border: 1px solid #426187;
-                        margin-bottom: 14px;
-                    ">
+                    with st.container(border=True):
 
-                        <div style="
-                            color: #65C8FF;
-                            font-size: 13px;
-                            font-weight: 800;
-                            margin-bottom: 12px;
-                        ">
-                            {match['League']}
-                        </div>
+                        st.markdown(
+                            f"#### 🏆 {match['League']}"
+                        )
 
-                        <div style="
-                            display: flex;
-                            justify-content: space-between;
-                            color: white;
-                            font-size: 17px;
-                            font-weight: 900;
-                        ">
-                            <div>{match['Home Team']}</div>
-                            <div style="color: #F5C66D;">VS</div>
-                            <div>{match['Away Team']}</div>
-                        </div>
+                        col1, col2, col3 = st.columns([5, 1, 5])
 
-                        <hr style="border-color: #426187;">
+                        with col1:
+                            st.markdown(
+                                f"**{match['Home Team']}**"
+                            )
 
-                        <div style="
-                            display: flex;
-                            justify-content: space-between;
-                            color: #B8D0EF;
-                            font-size: 12px;
-                            font-weight: 700;
-                        ">
-                            <span>📅 {match['Date']}</span>
-                            <span>🕒 {match['Kickoff (Solomon Islands)']} SBT</span>
-                        </div>
+                        with col2:
+                            st.markdown("### VS")
 
-                    </div>
-                    """, unsafe_allow_html=True)
+                        with col3:
+                            st.markdown(
+                                f"**{match['Away Team']}**"
+                            )
+
+                        st.divider()
+
+                        col4, col5 = st.columns(2)
+
+                        col4.markdown(
+                            f"📅 **{match['Date']}**"
+                        )
+
+                        col5.markdown(
+                            f"🕒 **{match['Kickoff (Solomon Islands)']} SBT**"
+                        )
+
                 st.caption(
                     "Kickoff times are displayed in "
                     "Pacific/Guadalcanal (UTC+11)."
