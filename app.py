@@ -315,20 +315,23 @@ elif page == "Match Analysis":
                             home_goals = score.get("home")
                             away_goals = score.get("away")
 
-                            rows.append({
-                                "Date": m.get("utcDate", "")[:10],
-                                "Home": m.get("homeTeam", {}).get("name"),
-                                "Away": m.get("awayTeam", {}).get("name"),
-                                "Home Goals": home_goals,
-                                "Away Goals": away_goals,
-                                "Over 1.5": (
-                                    "Yes"
-                                    if home_goals is not None
-                                    and away_goals is not None
-                                    and home_goals + away_goals >= 2
-                                    else "No"
-                                )
-                            })
+                            
+rows.append({
+    "Date": m.get("utcDate", "")[:10],
+    "Competition": m.get("competition", {}).get("name", "Unknown"),
+    "Home": m.get("homeTeam", {}).get("name"),
+    "Away": m.get("awayTeam", {}).get("name"),
+    "Home Goals": home_goals,
+    "Away Goals": away_goals,
+    "Over 1.5": (
+        "Yes"
+        if home_goals is not None
+        and away_goals is not None
+        and home_goals + away_goals >= 2
+        else "No"
+    )
+})
+
 
                         st.dataframe(
                             pd.DataFrame(rows),
