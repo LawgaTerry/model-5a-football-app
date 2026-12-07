@@ -315,7 +315,7 @@ elif page == "Match Analysis":
                             home_goals = score.get("home")
                             away_goals = score.get("away")
 
-                            
+
 rows.append({
     "Date": m.get("utcDate", "")[:10],
     "Competition": m.get("competition", {}).get("name", "Unknown"),
@@ -331,7 +331,6 @@ rows.append({
         else "No"
     )
 })
-
 
                         st.dataframe(
                             pd.DataFrame(rows),
