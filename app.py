@@ -239,51 +239,77 @@ if page == "Dashboard":
                 if selected_date != "All Dates":
                     df = df[df["Date"] == selected_date]
 
+
                 # ----------------------------------
-                #  CARDS
+                # UPCOMING FIXTURES TABLE
                 # ----------------------------------
 
                 st.markdown("### ⚽ UPCOMING MATCHES")
 
-                for _, match in df.iterrows():
+                display_df = df.drop(
+                    columns=["Match ID"],
+                    errors="ignore"
+                ).copy()
 
-                    with st.container(border=True):
+                def style_fixture_rows(row):
 
-                        st.markdown(
-                            f"#### 🏆 {match['League']}"
-                        )
+                    background = (
+                        "#DCEBFA"
+                        if row.name % 2 == 0
+                        else "#FFFFFF"
+                    )
 
-                        col1, col2, col3 = st.columns([5, 1, 5])
+                    styles = []
 
-                        with col1:
-                            st.markdown(
-                                f"**{match['Home Team']}**"
+                    for column in row.index:
+
+                        if column == "Kickoff (Solomon Islands)":
+                            styles.append(
+                                "background-color: #C7E3FF; "
+                                "color: #0756A0; "
+                                "font-weight: 900;"
                             )
 
-                        with col2:
-                            st.markdown("### VS")
-
-                        with col3:
-                            st.markdown(
-                                f"**{match['Away Team']}**"
+                        elif column in ["Home Team", "Away Team"]:
+                            styles.append(
+                                f"background-color: {background}; "
+                                "color: #102A43; "
+                                "font-weight: 900;"
                             )
 
-                        st.divider()
+                        elif column == "League":
+                            styles.append(
+                                f"background-color: {background}; "
+                                "color: #0878C9; "
+                                "font-weight: 800;"
+                            )
 
-                        col4, col5 = st.columns(2)
+                        else:
+                            styles.append(
+                                f"background-color: {background}; "
+                                "color: #263B50; "
+                                "font-weight: 700;"
+                            )
 
-                        col4.markdown(
-                            f"📅 **{match['Date']}**"
-                        )
+                    return styles
 
-                        col5.markdown(
-                            f"🕒 **{match['Kickoff (Solomon Islands)']} SBT**"
-                        )
+                styled_df = display_df.style.apply(
+                    style_fixture_rows,
+                    axis=1
+                )
+
+                st.dataframe(
+                    styled_df,
+                    use_container_width=True,
+                    hide_index=True,
+                    height=600
+                )
 
                 st.caption(
-                    "Kickoff times are displayed in "
+                    "All kickoff times are displayed in "
                     "Pacific/Guadalcanal (UTC+11)."
                 )
+
 
         except Exception as error:
 
