@@ -351,4 +351,3 @@ elif page == "Settings":
     st.write("Fixture window: 7 days")
     st.write("Timezone: Pacific/Guadalcanal")
     st.write("Data provider: Football-Data.org")
-
