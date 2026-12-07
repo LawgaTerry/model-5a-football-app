@@ -109,7 +109,7 @@ def format_fixtures(es):
 
     rows = []
 
-    for  in es:
+    for match in matches:
 
         utc_date = datetime.fromisoformat(
             ["utcDate"].replace("Z", "+00:00")
