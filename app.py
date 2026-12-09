@@ -33,6 +33,22 @@ LEAGUES = {
     "FL1": "Ligue 1"
 }
 # ----------------------------------
+# MODEL 5A SETTINGS
+# ----------------------------------
+
+MODEL_NAME = "Model 5A"
+TARGET_MARKET = "Over 1.5 Goals"
+
+MIN_SEASON_GOALS_AVERAGE = 1.0
+
+H2H_REQUIRED_MEETINGS = 10
+H2H_MIN_OVER_15 = 8
+
+RECENT_MATCHES_REQUIRED = 5
+RECENT_MIN_BOTH_SCORED = 4
+
+FIXTURE_WINDOW_DAYS = 7
+# ----------------------------------
 # DATE RANGE
 # ----------------------------------
 
@@ -100,7 +116,48 @@ def get_head_to_head(api_token, match_id):
         )
 
     return response.json()
+# ----------------------------------
+# TEAM MATCH HISTORY API
+# ----------------------------------
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_team_matches(
+    api_token,
+    team_id,
+    competition_code,
+    date_from,
+    date_to
+):
+
+    url = (
+        f"https://api.football-data.org/v4/"
+        f"teams/{team_id}/matches"
+    )
+
+    response = requests.get(
+        url,
+        headers={
+            "X-Auth-Token": api_token
+        },
+        params={
+            "competitions": competition_code,
+            "dateFrom": date_from,
+            "dateTo": date_to,
+            "status": "FINISHED",
+            "limit": 100
+        },
+        timeout=30
+    )
+
+    if response.status_code != 200:
+        raise Exception(
+            f"Team history API error {response.status_code}: "
+            f"{response.text[:400]}"
+        )
+
+    result = response.json()
+
+    return result.get("matches", [])
 
 # ----------------------------------
 # FORMAT FIXTURE DATA
