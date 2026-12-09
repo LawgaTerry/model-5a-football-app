@@ -154,7 +154,12 @@ def format_fixtures(matches):
 
 page = st.sidebar.radio(
     "⚽ MODEL 5A MENU",
-    ["Dashboard", "Match Analysis"]
+    [
+        "Dashboard",
+        "Match Analysis",
+        "Performance",
+        "Settings"
+    ]
 )
 # ----------------------------------
 # DASHBOARD
